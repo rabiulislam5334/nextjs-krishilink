@@ -1,48 +1,48 @@
 "use client";
 
 import React, { useContext, useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
-import { AuthContext } from "@/Context/AuthProvider";
-// আপনার AuthProvider path
+import { AuthContext } from "@/Context/AuthProvider"; // path ঠিক করুন
 
 const ForgotPassword = () => {
   const { resetPassword } = useContext(AuthContext);
   const [email, setEmail] = useState("");
 
-  const router = useRouter();
-  const searchParams = useSearchParams(); // query params
-
+  // Client-side query params
   useEffect(() => {
-    const prefilledEmail = searchParams.get("email");
-    if (prefilledEmail) setEmail(prefilledEmail);
-  }, [searchParams]);
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const prefilledEmail = params.get("email");
+      if (prefilledEmail) setEmail(prefilledEmail);
+    }
+  }, []);
 
-  const handleReset = (e) => {
+  const handleReset = async (e) => {
     e.preventDefault();
-    resetPassword(email)
-      .then(() => {
-        Swal.fire({
-          title: "Check your Gmail!",
-          text: "A password reset link has been sent to your email.",
-          icon: "success",
-          showCancelButton: true,
-          confirmButtonText: "Open Gmail",
-          cancelButtonText: "Later",
-          confirmButtonColor: "#3085d6",
-        }).then((result) => {
-          if (result.isConfirmed) {
-            window.location.href = "https://mail.google.com/";
-          }
-        });
-      })
-      .catch((err) => Swal.fire("Error", err.message, "error"));
+    try {
+      await resetPassword(email);
+      Swal.fire({
+        title: "Check your Gmail!",
+        text: "A password reset link has been sent to your email.",
+        icon: "success",
+        showCancelButton: true,
+        confirmButtonText: "Open Gmail",
+        cancelButtonText: "Later",
+        confirmButtonColor: "#3085d6",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = "https://mail.google.com/";
+        }
+      });
+    } catch (err) {
+      Swal.fire("Error", err.message, "error");
+    }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen">
-      <div className="card bg-base-100 w-full max-w-sm py-6 shadow-2xl">
-        <h1 className="text-center font-semibold text-xl mb-4">
+    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+      <div className="card w-full max-w-sm shadow-2xl p-6 bg-base-100">
+        <h1 className="text-center text-xl font-semibold mb-4">
           Reset Your Password
         </h1>
         <form onSubmit={handleReset} className="card-body">
@@ -51,7 +51,7 @@ const ForgotPassword = () => {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="input"
+            className="input input-bordered"
             placeholder="Enter your email"
             required
           />
